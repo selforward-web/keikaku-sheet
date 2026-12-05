@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>自分で立てる計画シート</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+:root{
+  --main:#9F353A;--deep:#7C262C;--tint:#F8F1F1;--line:#E8CDD0;--ink:#33262A;--ink-soft:#6E5F62;--paper:#FFFFFF;
+  --jp:"Zen Kaku Gothic New","Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+  --en:"Jost","Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{background:var(--paper);scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--jp);font-size:16px;line-height:1.8;-webkit-text-size-adjust:100%;overflow-x:hidden}
+*{box-sizing:border-box}
+p{margin:0}
+a{color:inherit}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.stack{display:flex;flex-direction:column;gap:1em}
+.en{font-family:var(--en);font-weight:300;font-size:13px;letter-spacing:.18em;color:var(--main);display:block}
+.en::before{content:"{ "}.en::after{content:" }"}
+h3.jp{font-size:22px;line-height:1.45;font-weight:700;color:var(--main);margin:.35em 0 0}
+h4{font-size:18px;line-height:1.5;font-weight:700;color:var(--main);margin:0}
+.sec-head{margin-bottom:1.4em}
+
+.cover{position:relative;overflow:hidden;background:var(--main);color:#fff;padding-block:5em 5em;border-bottom-left-radius:60px}
+.cover h1{font-size:30px;line-height:1.4;font-weight:700;margin:0 0 1em}
+.cover p{color:rgba(255,255,255,.85);font-size:15px;max-width:30em}
+@media (min-width:700px){.cover h1{font-size:40px}.cover{border-bottom-left-radius:90px}}
+
+section{padding-block:3em}
+.tint{background:var(--tint);border-top-right-radius:56px}
+.tint.left{border-top-right-radius:0;border-top-left-radius:56px}
+.lead p{font-size:18px;line-height:2}
+.hint{font-size:13px;color:var(--ink-soft)}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.steps a{display:flex;align-items:center;gap:14px;min-height:64px;padding:12px 16px;background:#fff;border-radius:20px;color:var(--ink);text-decoration:none;box-shadow:0 2px 10px rgba(124,38,44,.06)}
+.steps .num{font-family:var(--en);font-weight:300;font-size:34px;color:var(--main);line-height:1;min-width:1.2em}
+.steps .body{flex:1;min-width:0;line-height:1.6;font-weight:500}
+.steps .go{flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--main);color:var(--main);display:flex;align-items:center;justify-content:center;font-family:var(--en);font-size:15px}
+.card{background:#fff;border-radius:20px;padding:1.3em 1.2em;box-shadow:0 2px 10px rgba(124,38,44,.06);display:flex;flex-direction:column;gap:.9em}
+.card.flat{background:var(--tint);box-shadow:none}
+.card ol{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:1em}
+.card ol li::marker{color:var(--main);font-weight:700}
+.card.key{border:2px solid var(--main)}
+
+.door{position:relative;overflow:hidden;background:var(--main);color:#fff;padding-block:2.4em;border-top-right-radius:56px}
+.door .wrap{position:relative;z-index:2}
+.door .en{color:rgba(255,255,255,.85)}
+.door h2{font-size:26px;line-height:1.4;font-weight:700;margin:.4em 0 0}
+.door .bignum{position:absolute;right:6px;bottom:-34px;z-index:1;font-family:var(--en);font-weight:300;font-size:170px;line-height:1;color:rgba(255,255,255,.12)}
+.step-body{background:var(--tint);padding-block:2em 3em}
+.step-body .wrap{display:flex;flex-direction:column;gap:14px}
+
+.qtag{display:inline-flex;align-self:flex-start;background:var(--main);color:#fff;font-family:var(--en);font-weight:500;font-size:14px;letter-spacing:.06em;border-radius:8px;padding:3px 12px;line-height:1.6}
+.qtext{font-weight:700;line-height:1.75}
+.ex{background:var(--tint);border-radius:12px;padding:.8em 1em;font-size:14px;color:var(--ink-soft);line-height:1.75}
+.ex .lbl{display:inline-block;background:#fff;color:var(--main);border:1px solid var(--line);border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;line-height:1.8;margin-right:6px}
+.note{font-size:14px;color:var(--ink-soft);line-height:1.75;background:var(--tint);border-radius:12px;padding:.8em 1em}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700;color:var(--main)}
+label.f small{font-weight:400;color:var(--ink-soft);font-size:13px}
+input[type=text],textarea{width:100%;font:inherit;font-size:16px;line-height:1.7;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px}
+textarea{display:block;resize:vertical;min-height:4.2em}
+input[type=text]:focus,textarea:focus{outline:none;border-color:var(--main)}
+textarea.prompt{font-size:13px;line-height:1.6;background:var(--tint);color:var(--ink-soft);min-height:9em}
+.b{min-height:44px;font:inherit;font-size:15px;font-weight:700;border-radius:999px;cursor:pointer;padding:8px 18px;border:1.5px solid var(--main);background:#fff;color:var(--main)}
+.b.fill{background:var(--main);color:#fff}
+.b.sm{min-height:36px;font-size:13px;padding:4px 12px}
+.b:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.msg{font-size:14px;font-weight:700;color:var(--main)}
+.chip{display:inline-block;font-size:12px;font-weight:700;line-height:1.7;padding:0 10px;margin:4px 4px 0 0;border-radius:999px;background:var(--tint);color:var(--main);border:1px solid var(--line)}
+
+.tree{display:flex;flex-direction:column;gap:12px}
+.tree .root{align-self:flex-start;background:var(--main);color:#fff;font-weight:700;border-radius:12px;padding:6px 16px;line-height:1.6}
+.tree .branches{display:grid;gap:12px;border-left:2px solid var(--main);margin-left:16px;padding-left:14px}
+.tree .cat{font-weight:700;color:var(--main);line-height:1.5;position:relative}
+.tree .cat::before{content:"";position:absolute;left:-14px;top:.75em;width:10px;border-top:2px solid var(--main)}
+.tree ul{list-style:none;margin:6px 0 0;padding:0 0 0 10px;border-left:1.5px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.tree li{background:#fff;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.tree .nm{font-size:14px;line-height:1.6;font-weight:500}
+.tree .no{font-family:var(--en);color:var(--main);margin-right:6px}
+.need{display:inline-block;font-size:11px;font-weight:700;line-height:1.7;padding:0 8px;border-radius:999px;margin-left:6px;border:1px solid var(--line);color:var(--main);background:var(--tint);white-space:nowrap}
+.need.n大{background:var(--main);color:#fff;border-color:var(--main)}
+.tree .how{font-size:12px;color:var(--ink-soft);line-height:1.6}
+.tree .st{display:flex;gap:4px;flex-wrap:wrap}
+.tree .st button{min-height:34px;font:inherit;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--ink-soft);cursor:pointer}
+.tree .st button.on{background:var(--main);border-color:var(--main);color:#fff}
+.tree .res{font-size:14px;padding:5px 10px;border-radius:10px}
+.tree .stv{font-size:12px;font-weight:700;color:var(--main)}
+.tree.compact li{padding:5px 10px}
+@media (min-width:700px){.tree.compact .branches{grid-template-columns:1fr 1fr}}
+
+.pick{display:block;width:100%;text-align:left;font:inherit;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;color:var(--ink);line-height:1.6}
+.pick:active{border-color:var(--main)}
+.pick .s{display:block;font-size:12px;color:var(--ink-soft)}
+.bq{font-size:13px;color:var(--ink-soft)}
+.bqt{font-size:18px;font-weight:700;line-height:1.6}
+
+.pal{display:flex;gap:6px;flex-wrap:wrap}
+.pal button{min-height:38px;font:inherit;font-size:13px;font-weight:700;border-radius:999px;padding:2px 12px;border:2px solid transparent;cursor:pointer;color:var(--ink)}
+.pal button.on{border-color:var(--main)}
+.grid{display:grid;grid-template-columns:52px repeat(3,1fr);gap:2px}
+.grid .h{font-size:13px;font-weight:700;text-align:center;color:var(--main);padding:4px 0;line-height:1.4;overflow:hidden}
+.grid .tm{font-family:var(--en);font-size:12px;color:var(--ink-soft);display:flex;align-items:center;justify-content:flex-end;padding-right:6px}
+.grid .tm.half{color:transparent}
+.grid button{height:28px;border:0;border-radius:4px;background:var(--tint);font:inherit;font-size:11px;color:var(--ink);cursor:pointer;padding:0;overflow:hidden}
+.grid button.start{outline:2px solid var(--main);outline-offset:-2px}
+.c-sleep{background:#E3D9F5!important}.c-class{background:#D6E6FA!important}.c-move{background:#E2E2E2!important}.c-study{background:#DDF0D6!important}.c-meal{background:#FBDDC5!important}.c-rest{background:#FFF3BF!important}.c-other{background:#EADFD0!important}.c-none{background:#fff!important}
+table.tot{width:100%;border-collapse:collapse;font-size:13px}
+table.tot th,table.tot td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:right}
+table.tot th:first-child,table.tot td:first-child{text-align:left}
+table.tot th{color:var(--main);font-weight:700}
+.opt{display:flex;gap:6px;flex-wrap:wrap}
+.opt button{min-height:38px;font:inherit;font-size:13px;font-weight:700;border-radius:999px;padding:2px 14px;border:1.5px solid var(--line);background:#fff;color:var(--ink-soft);cursor:pointer}
+.opt button.on{background:var(--main);border-color:var(--main);color:#fff}
+.chk{display:flex;gap:10px;align-items:center;font-size:15px}
+.chk input{width:22px;height:22px;accent-color:var(--main)}
+
+.sum dl{margin:0;display:flex;flex-direction:column;gap:.8em}
+.sum dt{font-size:13px;font-weight:700;color:var(--main)}
+.sum dd{margin:0;line-height:1.7;white-space:pre-wrap}
+.sum .empty{color:var(--ink-soft);font-size:14px}
+
+.cta{display:flex;flex-direction:column;align-items:center;gap:8px}
+.cta a{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:400px;min-height:66px;padding:12px 14px 12px 28px;background:var(--main);color:#fff;text-decoration:none;font-weight:700;font-size:17px;border-radius:999px;box-shadow:0 0 0 7px var(--line)}
+.cta a .arr{flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:1.5px solid #fff;display:flex;align-items:center;justify-content:center;font-family:var(--en);font-size:18px}
+.cta small{font-size:12px;color:var(--ink-soft)}
+ul.dots{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:.5em}
+ul.dots li::marker{color:var(--main)}
+.origin p{font-size:14px;color:var(--ink-soft)}
+footer{background:var(--deep);color:#fff;padding-block:2.2em 3em;border-top-right-radius:56px}
+footer .wrap{display:flex;flex-direction:column;gap:12px}
+footer .b{border-color:#fff;background:transparent;color:#fff}
+footer .b.fill{background:#fff;color:var(--deep)}
+.confirm{display:flex;flex-direction:column;gap:10px;background:rgba(255,255,255,.1);border-radius:16px;padding:14px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{
+  .cover,.door,footer{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .grid button,.need,.tree .root{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  footer,.cta,.noprint,.b,.pal,textarea.prompt,.paste{display:none!important}
+  section,.step-body{padding-block:1em}
+  .card{box-shadow:none;border:1px solid var(--line);break-inside:avoid}
+  .tree .branches{grid-template-columns:1fr 1fr}
+  .grid button{height:14px;font-size:8px}
+}
+</style>
+</head>
+<body>
+
+<header class="cover">
+  <div class="wrap">
+    <h1>自分で立てる<br>計画シート</h1>
+    <p>(動画で「公式LINEで配っています」と言っていたものです)</p>
+  </div>
+</header>
+
+<main>
+
+<section class="lead">
+  <div class="wrap stack">
+    <p>動画で話した「効果的な計画の5つの要素(A〜E)」を、自分の場合で1つずつ作っていくシートです。質問に答えていくと、1科目ぶんの自分の計画ができます。</p>
+    <p class="hint">書いた内容はこの端末にだけ残ります。送信されません。</p>
+  </div>
+</section>
+
+<section class="tint">
+  <div class="wrap">
+    <div class="sec-head"><span class="en">5 STEPS</span><h3 class="jp">この5つを順番に作ります</h3></div>
+    <p class="hint" style="margin-bottom:.8em">タップすると、その場所に飛びます</p>
+    <ol class="steps">
+      <li><a href="#stepA"><span class="num">A</span><span class="body">志望校に必要なものと、今の自分の現在地</span><span class="go">→</span></a></li>
+      <li><a href="#stepB"><span class="num">B</span><span class="body">今いちばんフォーカスするもの</span><span class="go">→</span></a></li>
+      <li><a href="#stepC"><span class="num">C</span><span class="body">それをいつまでに</span><span class="go">→</span></a></li>
+      <li><a href="#stepD"><span class="num">D</span><span class="body">いつ・どこで・どうやるか</span><span class="go">→</span></a></li>
+      <li><a href="#stepE"><span class="num">E</span><span class="body">本当にできるかと、崩れたときの立て直し方</span><span class="go">→</span></a></li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><span class="en">BEFORE YOU START</span><h3 class="jp">先に3つだけ</h3></div>
+    <div class="card flat">
+      <ol>
+        <li><strong>入力にかかる時間は30分〜1時間です。</strong>途中でAIに質問する時間と、小テストなどで今の実力を確かめる時間は、別にかかります。1日で終わらせなくて大丈夫です。</li>
+        <li>途中で3回、AIに質問します。送る文はこのシートが用意するので、コピーして送るだけです。AIは、ChatGPTなど、検索ができるものを使ってください(GeminiやClaudeなどでも大丈夫です)。AIの答えには間違いが混ざることがあります。大事な所は、赤本や教材で自分でも確かめてください。</li>
+        <li>まずは1科目ぶんを作ります。一度書いた計画は、あとで何度でも直せます。</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- A -->
+<div class="door" id="stepA"><div class="wrap"><span class="en">STEP A</span><h2>志望校に必要なものと、<br>今の自分の現在地</h2></div><span class="bignum" aria-hidden="true">A</span></div>
+<div class="step-body"><div class="wrap">
+  <p>入試は個人戦で、スタート地点は人それぞれです。まず、志望校に必要な要素と、今の自分の位置を、事実でつかみます。</p>
+
+  <div class="card">
+    <span class="qtag">A-1</span>
+    <p class="qtext">志望校と科目を書く</p>
+    <label class="f">志望校<input type="text" data-k="school" placeholder="例: 早稲田大学 商学部"></label>
+    <label class="f">受験方式<input type="text" data-k="method" placeholder="例: 一般選抜"></label>
+    <label class="f">科目<small>まずは1科目</small><input type="text" data-k="subject" placeholder="例: 英語"></label>
+  </div>
+
+  <div class="card">
+    <span class="qtag">A-2</span>
+    <p class="qtext">AIに「志望校に必要な要素」を分解してもらう</p>
+    <p class="hint">下の文をコピーして、AIに送ってください。答えが返るまで数分かかることがあります。</p>
+    <textarea class="prompt" id="p1" readonly rows="8"></textarea>
+    <div class="row"><button type="button" class="b fill" data-act="copy" data-src="p1">この文をコピー</button><span class="msg" id="p1m"></span></div>
+  </div>
+
+  <div class="card">
+    <span class="qtag">A-3</span>
+    <p class="qtext">AIの答えを貼る</p>
+    <p class="hint">答えの最後にある「計画シート用A1」の一覧をコピーして、下に貼ってください(答えを全部貼っても読み取れます)。</p>
+    <textarea class="paste" data-k="a1" rows="4" placeholder="ここに貼る"></textarea>
+    <div class="row"><button type="button" class="b fill" data-act="readA1">読み取って図にする</button><span class="msg" id="a1m"></span></div>
+    <p class="note">AIの答えの「手元の赤本で確かめたほうがいい点」は、自分で赤本を開いて確かめてください。</p>
+  </div>
+
+  <div class="card">
+    <span class="qtag">A-4</span>
+    <p class="qtext">AIに「現在地を事実で確かめる方法」を出してもらう</p>
+    <label class="f">学年<input type="text" data-k="grade" placeholder="例: 高2"></label>
+    <label class="f">持っている教材<input type="text" data-k="books" placeholder="例: ターゲット1900、Vintage"></label>
+    <label class="f">最近受けた模試<input type="text" data-k="moshi" placeholder="例: 11月の全統高2模試 / なし"></label>
+    <p class="hint">A-2と同じ会話の続きで、下の文を送ってください。</p>
+    <textarea class="prompt" id="p2" readonly rows="8"></textarea>
+    <div class="row"><button type="button" class="b fill" data-act="copy" data-src="p2">この文をコピー</button><span class="msg" id="p2m"></span></div>
+    <p class="hint">答えの最後にある「計画シート用A2」の一覧を、下に貼ってください。</p>
+    <textarea class="paste" data-k="a2" rows="4" placeholder="ここに貼る"></textarea>
+    <div class="row"><button type="button" class="b fill" data-act="readA2">読み取る</button><span class="msg" id="a2m"></span></div>
+  </div>
+
+  <div class="card">
+    <span class="qtag">A-5</span>
+    <p class="qtext">小テストなどで確かめて、項目ごとに結果を入れる</p>
+    <p class="hint">「できているつもり」ではなく、点数などの事実で確かめてください。全部を確かめ終わっていなくても、Bに進めます。</p>
+    <div class="row noprint"><button type="button" class="b sm" data-act="compact" id="compactBtn">図だけ見る</button></div>
+    <div id="tree"></div>
+  </div>
+</div></div>
+
+<!-- B -->
+<div class="door" id="stepB"><div class="wrap"><span class="en">STEP B</span><h2>今いちばん<br>フォーカスするもの</h2></div><span class="bignum" aria-hidden="true">B</span></div>
+<div class="step-body"><div class="wrap">
+  <p>同時にいろいろやろうとすると、すべてが中途半端になります。足りていない項目の中から、今いちばん力を入れるものを1つ決めます。</p>
+  <div class="card" id="bBox"></div>
+</div></div>
+
+<!-- C -->
+<div class="door" id="stepC"><div class="wrap"><span class="en">STEP C</span><h2>それをいつまでに</h2></div><span class="bignum" aria-hidden="true">C</span></div>
+<div class="step-body"><div class="wrap">
+  <p>「今からやって」と言われても、だらだらやってしまいます。量・期日・質・成果を、数字で決めます。</p>
+
+  <div class="card">
+    <span class="qtag">C-1</span>
+    <p class="qtext">AIに、使う参考書を選んでもらう</p>
+    <p class="hint">下の文をコピーして、AIに送ってください(新しい会話でも大丈夫です)。持っている教材は、A-4に書いたものが入ります。</p>
+    <textarea class="prompt" id="p3" readonly rows="8"></textarea>
+    <div class="row"><button type="button" class="b fill" data-act="copy" data-src="p3">この文をコピー</button><span class="msg" id="p3m"></span></div>
+    <p class="note">新しく本を用意する場合は、買う前に書店で中身を確かめてください。</p>
+    <label class="f">使う教材<small>AIの答えを見て、自分で決める</small><input type="text" data-k="c.book" placeholder="例: ターゲット1900"></label>
+  </div>
+
+  <div class="card">
+    <span class="qtag">C-2</span>
+    <p class="qtext">量・期日・質・成果を、数字で決める</p>
+    <p class="hint">範囲は、その教材を自分で開いて決めてください。</p>
+    <div class="ex"><span class="lbl">記入例</span>ターゲット1900の1〜1000を、12/31までに、1単語1秒で言えるようになり、小テストで100点がとれている状態</div>
+    <label class="f">量<small>教材のどこからどこまで</small><input type="text" data-k="c.amount" placeholder="例: ターゲット1900の1〜1000"></label>
+    <label class="f">期日<input type="text" data-k="c.due" placeholder="例: 12/31"></label>
+    <label class="f">質<small>どのくらいのレベルで</small><input type="text" data-k="c.quality" placeholder="例: 1単語1秒で言える"></label>
+    <label class="f">成果<small>どうなっていたら達成か</small><input type="text" data-k="c.result" placeholder="例: 小テストで100点がとれている"></label>
+    <p class="note" id="cHint" hidden></p>
+  </div>
+</div></div>
+
+<!-- D -->
+<div class="door" id="stepD"><div class="wrap"><span class="en">STEP D</span><h2>いつ・どこで・<br>どうやるか</h2></div><span class="bignum" aria-hidden="true">D</span></div>
+<div class="step-body"><div class="wrap">
+  <p>集中できるやり方は人それぞれです。いつ・どこで・どうやるかを、自分が勉強できる条件で決めます。</p>
+  <div class="card">
+    <span class="qtag">D-1</span>
+    <p class="qtext">最初の3日分を決める</p>
+    <div class="ex"><span class="lbl">記入例</span>12/1に、ターゲット1900の1〜500を、最寄り駅のスタバで、発音をイヤホンで流しながら、赤シートで隠して、分からなかった所にチェックを入れながら覚える</div>
+    <div id="dDays" class="stack"></div>
+  </div>
+  <div class="card">
+    <span class="qtag">D-2</span>
+    <p class="qtext">「もしXならYをする」を決める</p>
+    <p class="hint">行動を始めるきっかけを決めます。1個考えれば大丈夫です。思いつけば、いくつでも足してください。</p>
+    <div class="ex"><span class="lbl">記入例</span>スタバのいつもの席に座ったら、最初に単語をやる</div>
+    <div id="dIfs" class="stack"></div>
+    <div class="row noprint"><button type="button" class="b sm" data-act="addIf">もう1つ足す</button></div>
+  </div>
+</div></div>
+
+<!-- E -->
+<div class="door" id="stepE"><div class="wrap"><span class="en">STEP E</span><h2>本当にできるかと、<br>崩れたときの立て直し方</h2></div><span class="bignum" aria-hidden="true">E</span></div>
+<div class="step-body"><div class="wrap">
+  <p>勉強以外の時間を無視した計画は、実行できない可能性が高いです。そして、人は誰でも、計画どおりにいきません。本当にできるかを確かめて、崩れたときの立て直し方を先に決めます。</p>
+
+  <div class="card">
+    <span class="qtag">E-1</span>
+    <p class="qtext">Dで決めた3日間の、1日の予定を書き出す</p>
+    <p class="hint">記入順: 1 睡眠 → 2 授業・移動 → 3 食事・入浴・休憩 → 4 余白に自習(Dで決めた勉強)</p>
+    <p class="hint noprint">種類を選ぶ → 始まりのマスを押す → 終わりのマスを押す。その間がまとめて塗られます(1マスだけなら、同じマスを2回押します)。</p>
+    <div class="pal" id="pal"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="card">
+    <span class="qtag">E-2</span>
+    <p class="qtext">勉強以外の時間は、足りていますか?</p>
+    <div id="tot"></div>
+    <div id="enough" class="stack"></div>
+    <p class="hint">足りていないものがあれば、それを満たした状態で、Dの計画が成り立つかを確かめてください。</p>
+    <div class="row noprint"><a class="b sm" href="#stepD" style="text-decoration:none;display:inline-flex;align-items:center">Dに戻って直す</a></div>
+  </div>
+
+  <div class="card">
+    <span class="qtag">E-3</span>
+    <p class="qtext">過去に同じようなことをやったとき、かかった時間はどれくらいでしたか?</p>
+    <div class="ex"><span class="lbl">記入例</span>先週、単語100個に1時間かかった。今回も100個で1時間かかると見ておく</div>
+    <textarea data-k="e.past" rows="3"></textarea>
+    <p class="hint">Dの見積もりより長くかかっていたら、Dに戻って量や時間を直してください。</p>
+  </div>
+
+  <div class="card">
+    <span class="qtag">E-4</span>
+    <p class="qtext">起きそうな障害を、全部書き出す</p>
+    <div class="ex"><span class="lbl">記入例</span>ご飯を食べると眠くなって、勉強を始められない</div>
+    <div id="obs" class="stack"></div>
+    <div class="row noprint"><button type="button" class="b sm" data-act="addObs">もう1つ足す</button></div>
+    <p class="hint">書き出したら、一番よく起きるものを1つ選んでください。</p>
+  </div>
+
+  <div class="card">
+    <span class="qtag">E-5</span>
+    <p class="qtext">選んだ障害を防ぐ行動を、「もしXならYをする」で1つ決める</p>
+    <p class="note" id="topObs">E-4で、一番よく起きる障害を1つ選んでください。</p>
+    <div class="ex"><span class="lbl">記入例</span>ご飯を食べ終わったら、15分だけ英単語を見る</div>
+    <textarea data-k="e.ifthen" rows="2"></textarea>
+    <p class="hint">決めた行動に、次の4つが入っているかをチェックしてください。</p>
+    <label class="chk"><input type="checkbox" data-c="0">期日(いつから・いつまで)</label>
+    <label class="chk"><input type="checkbox" data-c="1">方法(何をするか)</label>
+    <label class="chk"><input type="checkbox" data-c="2">量(どれだけ)</label>
+    <label class="chk"><input type="checkbox" data-c="3">質(どのくらいのレベルで)</label>
+  </div>
+</div></div>
+
+<!-- まとめ -->
+<section>
+  <div class="wrap">
+    <div class="sec-head"><span class="en">YOUR PLAN</span><h3 class="jp">できあがった計画</h3></div>
+    <div class="card key sum" id="sum"></div>
+    <div class="row noprint" style="margin-top:14px"><button type="button" class="b" data-act="print">印刷する</button></div>
+  </div>
+</section>
+
+<section class="tint">
+  <div class="wrap stack">
+    <div class="sec-head" style="margin-bottom:0"><span class="en">FREE CONSULTATION</span><h3 class="jp">計画ができた人へ</h3></div>
+    <p>ひとりで進められる人は、相談なしで大丈夫です。</p>
+    <p>次のようなことがあれば、無料相談(オンラインで1時間・保護者の同席もOK)を使ってください。</p>
+    <ul class="dots">
+      <li>作った計画で、分からない所を聞きたい</li>
+      <li>フォーカスする1つや、量と期日がこれでいいかを、一緒に確かめたい</li>
+      <li>3日より先の、長期の計画まで一緒に考えたい</li>
+    </ul>
+    <div class="cta" style="margin-top:.6em">
+      <a href="https://lin.ee/tqenGlS" target="_blank" rel="noopener">無料相談はこちら<span class="arr">→</span></a>
+      <small>公式LINEのトークが開きます</small>
+    </div>
+  </div>
+</section>
+
+<section class="origin">
+  <div class="wrap stack">
+    <div class="sec-head" style="margin-bottom:0"><span class="en">NOTES</span><h3 class="jp">このシートについて</h3></div>
+    <p>このやり方で必ず成績が上がる、合格できる、と約束するものではありません。計画どおりに動けない、動いても結果につながりにくい、を減らすための手順です。</p>
+    <p>「もしXならYをする」(実行意図)は、Peter Gollwitzer の研究にもとづく方法です。主に健康などの行動の研究で、受験の成績への効果は確認されていません。</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <button type="button" class="b" data-act="clearAsk">書いたものを消す</button>
+    <div class="confirm" id="confirmBox" hidden>
+      <p>書いた内容を全部消します。よろしいですか?</p>
+      <div class="row">
+        <button type="button" class="b fill" data-act="clearYes">消す</button>
+        <button type="button" class="b" data-act="clearNo">やめる</button>
+      </div>
+    </div>
+    <p id="doneMsg" hidden style="font-size:14px">消しました。</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+var KEY='selforward-keikaku-sheet:v1';
+var CATS=[['sleep','睡眠','睡眠'],['class','授業','授業'],['move','移動','移動'],['study','自習','自習'],['meal','食事・入浴','食事'],['rest','休憩・自由時間','休憩'],['other','その他','他']];
+var ENOUGH=[['sleep','睡眠'],['meal','食事・入浴'],['rest','休憩・自由時間']];
+var QS=[
+ ['問い1 伸ばしたときの効き目は大きいか','現在地と、合格に必要な完成度の差がいちばん大きいのは?','差が大きい'],
+ ['問い1 伸ばしたときの効き目は大きいか','得点への影響がいちばん大きいのは?','得点に効く'],
+ ['問い1 伸ばしたときの効き目は大きいか','やれば、ほかのいろんな要素にいちばんつながるのは?','ほかにつながる'],
+ ['問い2 すぐ伸ばせるか','いちばん短い期間で伸ばせそうなのは?','短い期間で伸ばせる'],
+ ['問い2 すぐ伸ばせるか','かかる時間がいちばん少ないのは?','時間が少ない'],
+ ['問い2 すぐ伸ばせるか','いちばん始めやすいのは?','始めやすい'],
+ ['問い3 自分が納得してやれるか','いちばんやれそう・やりたいと思えるのは?','やりたい'],
+ ['問い3 自分が納得してやれるか','それを選ぶことで、自分がいちばん納得できるのは?','納得できる']];
+var ST={'':'まだ','ok':'届いた','near':'あと少し','far':'足りない'};
+
+function day(){return {when:'',what:'',where:'',how:''};}
+function col(){var a=[];for(var i=0;i<48;i++)a.push('');return a;}
+function blank(){return {school:'',method:'',subject:'',grade:'',books:'',moshi:'',a1:'',a2:'',items:[],compact:false,
+  b:{q:0,marks:{},extra:[],pick:null},
+  c:{book:'',amount:'',due:'',quality:'',result:''},
+  d:{days:[day(),day(),day()],ifs:['']},
+  e:{sel:'sleep',grid:[col(),col(),col()],enough:{sleep:{ok:'',need:''},meal:{ok:'',need:''},rest:{ok:'',need:''}},past:'',obs:[''],top:-1,ifthen:'',chk:[false,false,false,false]}};}
+function merge(base,src){
+  if(!src||typeof src!=='object')return base;
+  Object.keys(base).forEach(function(k){
+    if(!(k in src))return;
+    var b=base[k],s=src[k];
+    if(Array.isArray(b)){if(Array.isArray(s))base[k]=s;}
+    else if(b&&typeof b==='object'){if(k==='marks'){if(s&&typeof s==='object')base[k]=s;}else merge(b,s);}
+    else if(typeof s===typeof b||b===null)base[k]=s;
+  });
+  return base;
+}
+var S=blank();
+try{var raw=localStorage.getItem(KEY);if(raw)S=merge(blank(),JSON.parse(raw));}catch(e){S=blank();}
+var gridStart=null;
+var saveT=null;
+function save(){clearTimeout(saveT);saveT=setTimeout(function(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}renderSum();},250);}
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function toHalf(s){return String(s).replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);});}
+function getPath(k){var o=S;k.split('.').forEach(function(p){o=o==null?o:o[p];});return o;}
+function setPath(k,v){var ps=k.split('.'),o=S;for(var i=0;i<ps.length-1;i++)o=o[ps[i]];o[ps[ps.length-1]]=v;}
+function item(no){for(var i=0;i<S.items.length;i++)if(S.items[i].no===no)return S.items[i];return null;}
+
+/* プロンプト */
+function v(x,ex){return x&&x.trim()?x.trim():'【例: '+ex+'】';}
+function p1(){
+  var need=!(S.school.trim()&&S.method.trim()&&S.subject.trim());
+  return (need?'【 】の中を自分のものに書きかえてから送ってください。\n\n':'')+
+'志望校: '+v(S.school,'早稲田大学 商学部')+'\n受験方式: '+v(S.method,'一般選抜')+'\n科目: '+v(S.subject,'英語')+'\n\n'+
+'この志望校・この科目で合格点を取るために必要な要素を、もれなく・重なりなく分解してください。\n分解した中から、自分がいちばん力を入れるものを、あとで自分で選びます。\n\n'+
+'■調べ方\n・直近5年の実際の入試問題を調べてください。大学の公式サイト、予備校の入試分析、赤本の「傾向と対策」などを検索して使ってください。\n・確認できた年度と、確認できなかった年度を分けて書いてください。\n・調べて確認できたことと、あなたの推測は、分けて書いてください。分からないことは「分からない」と書いてください。\n\n'+
+'■分解のしかた\n・まず大きな要素を5〜8個に分けてください。\n・それぞれを、さらに具体的な項目に分けてください。「文法」で止めず、「文法のうち、この大学では何が出るのか」まで分けてください。\n・項目は全部で30〜40個を目安にしてください。\n・一般的な受験勉強の話ではなく、この志望校の出題に必要なものだけにしてください。\n・項目は、高校生が読んで分かる言葉で、1つ30字以内で書いてください。\n\n'+
+'■書かないでほしいこと\n・どれを優先すべきか、どれから始めるべきかの助言は書かないでください。自分で選びます。\n\n'+
+'■出し方\n1. 入試の基本(試験時間、配点、大問の数と形式)\n2. 要素の一覧の表\n| 番号 | 大きな要素 | 具体的な項目 | どれくらい必要か(大・中・小) | そう判断した理由 |\n3. 調べたサイトの一覧\n4. 私が手元の赤本で確かめたほうがいい点(3つまで)\n5. 計画シートに貼る用の一覧。2の表と同じ中身を、下の形でコードブロックに入れてください。1行に1項目、区切りは「｜」です。\n===計画シート用A1===\n番号｜大きな要素｜具体的な項目｜大・中・小\n===ここまで===';
+}
+function p2(){
+  return '続けてお願いします。\n上の表の項目ひとつひとつについて、「今の自分ができているか」を、感覚ではなく点数などの事実で確かめたいです。確かめ方の一覧を作ってください。\n\n'+
+'私の状況\n・学年: '+v(S.grade,'高2')+'\n・持っている教材: '+v(S.books,'ターゲット1900、Vintage')+'\n・最近受けた模試: '+v(S.moshi,'11月の全統高2模試 / なし')+'\n\n'+
+'■作り方\n・確かめる方法は、小テスト、手持ちの教材の問題、模試の結果、過去問のどれかにしてください。\n・1回のテストでまとめて確かめられる項目は、まとめてください。\n・すでに受けた模試の結果で確かめられる項目は、そう書いてください。\n・「できている」と言える目安を、数字で書いてください(例: 100問中90問以上)。目安はあなたの提案だと分かるように書いてください。\n・新しい教材を買わなくても確かめられる方法を先にしてください。\n・どれを優先すべきかの助言は書かないでください。\n\n'+
+'■出し方\n1. 確かめ方の表\n| 項目の番号 | 確かめる方法 | 使うもの | かかる時間 | できていると言える目安 |\n2. 全部を確かめるのにかかる時間の合計\n3. 計画シートに貼る用の一覧。1の表と同じ中身を、下の形でコードブロックに入れてください。まとめて確かめる項目は、番号を「5,6,7」のように並べてください。\n===計画シート用A2===\n項目の番号｜確かめる方法｜使うもの｜かかる時間｜目安\n===ここまで===';
+}
+function p3(){
+  var it=S.b.pick!=null?item(S.b.pick):null;
+  var sch=(S.school.trim()?S.school.trim()+(S.method.trim()?'・'+S.method.trim():''):'【例: 早稲田大学 商学部・一般選抜】');
+  var res=it&&it.res&&it.res.trim()?it.res.trim():'【例: 40点】';
+  var goal=it&&it.goal?it.goal:'【例: 80点】';
+  return '志望校: '+sch+'\n科目: '+v(S.subject,'英語')+'\n今いちばん力を入れると決めた項目: '+(it?it.name:'【Bで決めた項目】')+'\n今の結果: '+res+' / できていると言える目安: '+goal+'\n持っている教材: '+v(S.books,'Vintage、英文解釈の技術70 / なし')+'\n\n'+
+'この項目を伸ばすために使う参考書・問題集を選んでください。\n\n'+
+'■お願い\n・まず、持っている教材がこの項目に合うかを、1冊ずつ「合う・合わない」と理由つきで書いてください。\n・持っている教材で足りるなら、新しい教材はすすめないでください。\n・足りない場合は、今の結果のレベルから始められる教材を3冊まで挙げてください。今も売られている本かを検索で確かめ、出版社名も書いてください。確かめられない本は挙げないでください。\n・それぞれ、なぜこの項目に合うのかを書いてください。\n・その教材の、目次のどんな見出しの所を使えばいいかを書いてください。章の番号やページは書かないでください。自分で本を見て決めます。\n・期日や1日の量は決めないでください。自分で決めます。\n\n'+
+'■出し方\n| 教材(出版社) | 持っている/新しく用意する | この項目に合う理由 | 目次で探す見出し |\n最後に、買う前に書店で確かめたほうがいい点を書いてください。';
+}
+function prompts(){$('p1').value=p1();$('p2').value=p2();$('p3').value=p3();}
+
+/* 貼り付けの読み取り */
+function cells(line){
+  var t=line.trim().replace(/^[|｜]/,'').replace(/[|｜]$/,'');
+  return t.split(/[|｜\t]/).map(function(s){return s.trim().replace(/\*\*/g,'').replace(/^`+|`+$/g,'');});
+}
+function block(raw,tag){
+  var m=raw.match(new RegExp('計画シート用\\s*'+tag+'[=＝\\s]*\\n([\\s\\S]*?)(?:[=＝]{2,}\\s*ここまで|$)'));
+  return m?m[1]:null;
+}
+function parseA1(raw){
+  function run(src){
+    var out=[],seen={};
+    src.split(/\r?\n/).forEach(function(l){
+      var c=cells(l);if(c.length<3)return;
+      var h=toHalf(c[0]);if(!/^\d{1,2}$/.test(h))return;
+      var n=parseInt(h,10);if(n<1||seen[n]||!c[2])return;
+      var nd=(c[3]||'').match(/[大中小]/);
+      out.push({no:n,cat:c[1]||'その他',name:c[2],need:nd?nd[0]:'',res:'',st:'',how:'',use:'',time:'',goal:''});seen[n]=1;
+    });
+    return out;
+  }
+  var b=block(raw,'A1'),out=b?run(b):[];
+  if(out.length<3)out=run(raw);
+  return out;
+}
+function nums(s){
+  var out=[];
+  toHalf(s).split(/[,、・\s]+/).forEach(function(t){
+    var r=t.match(/^(\d{1,2})\s*[-〜~－ー]\s*(\d{1,2})$/);
+    if(r){for(var i=+r[1];i<=+r[2];i++)out.push(i);}
+    else if(/^\d{1,2}$/.test(t))out.push(+t);
+  });
+  return out;
+}
+function parseA2(raw){
+  function run(src){
+    var n=0;
+    src.split(/\r?\n/).forEach(function(l){
+      var c=cells(l);if(c.length<3)return;
+      var ns=nums(c[0]);if(!ns.length)return;
+      ns.forEach(function(no){var it=item(no);if(!it)return;it.how=c[1]||'';it.use=c[2]||'';it.time=c[3]||'';it.goal=c[4]||'';n++;});
+    });
+    return n;
+  }
+  var b=block(raw,'A2'),n=b?run(b):0;
+  if(!n)n=run(raw);
+  return n;
+}
+
+/* A: ロジックツリー */
+function renderTree(){
+  var el=$('tree');
+  if(!S.items.length){el.innerHTML='<p class="note">A-3でAIの答えを貼って「読み取って図にする」を押すと、ここに1枚のロジックツリーが出ます。</p>';$('compactBtn').hidden=true;return;}
+  $('compactBtn').hidden=false;$('compactBtn').textContent=S.compact?'入力欄を出す':'図だけ見る';
+  var cats=[],by={};
+  S.items.forEach(function(it,i){if(!by[it.cat]){by[it.cat]=[];cats.push(it.cat);}by[it.cat].push(i);});
+  var root=(S.school.trim()||'志望校')+(S.subject.trim()?' ・ '+S.subject.trim():'');
+  var h='<div class="tree'+(S.compact?' compact':'')+'"><div class="root">'+esc(root)+'</div><div class="branches">';
+  cats.forEach(function(c){
+    h+='<div class="br"><div class="cat">'+esc(c)+'</div><ul>';
+    by[c].forEach(function(i){
+      var it=S.items[i];
+      h+='<li><div class="nm"><span class="no">'+it.no+'</span>'+esc(it.name)+(it.need?'<span class="need n'+it.need+'">必要度 '+it.need+'</span>':'')+(S.compact&&it.st?' <span class="stv">'+ST[it.st]+(it.res?'('+esc(it.res)+')':'')+'</span>':'')+'</div>';
+      if(!S.compact){
+        if(it.how||it.goal)h+='<div class="how">確かめ方: '+esc(it.how)+(it.use?'('+esc(it.use)+(it.time?'・'+esc(it.time):'')+')':'')+(it.goal?'<br>目安: '+esc(it.goal):'')+'</div>';
+        h+='<input type="text" class="res" data-k="items.'+i+'.res" value="'+esc(it.res)+'" placeholder="結果(例: 100問中60問)" aria-label="結果">';
+        h+='<div class="st">';
+        ['','ok','near','far'].forEach(function(s){h+='<button type="button" data-act="st" data-i="'+i+'" data-s="'+s+'" class="'+(it.st===s?'on':'')+'">'+ST[s]+'</button>';});
+        h+='</div>';
+      }
+      h+='</li>';
+    });
+    h+='</ul></div>';
+  });
+  el.innerHTML=h+'</div></div>';
+}
+
+/* B: フォーカス */
+function lacking(){return S.items.filter(function(i){return i.st==='near'||i.st==='far';});}
+function pending(){return S.items.filter(function(i){return i.st==='';});}
+function cands(){
+  var out=[];
+  S.items.forEach(function(i){if((S.b.marks[i.no]&&S.b.marks[i.no].length)||S.b.extra.indexOf(i.no)>=0)out.push(i);});
+  return out;
+}
+function chips(no){return (S.b.marks[no]||[]).map(function(c){return '<span class="chip">'+esc(c)+'</span>';}).join('');}
+function pickBtn(it,act){
+  return '<button type="button" class="pick" data-act="'+act+'" data-no="'+it.no+'">'+esc(it.name)+
+    '<span class="s">'+(it.need?'必要度 '+it.need+' ・ ':'')+(it.st?ST[it.st]:'まだ確かめていない')+(it.res?' ・ 結果 '+esc(it.res):'')+(it.goal?' / 目安 '+esc(it.goal):'')+'</span>'+chips(it.no)+'</button>';
+}
+function renderB(){
+  var el=$('bBox'),b=S.b,h='';
+  if(b.pick!=null&&!item(b.pick))b.pick=null;
+  var lack=lacking(),pend=pending();
+  if(!S.items.length||(!lack.length&&!pend.length)){
+    el.innerHTML='<p class="note">'+(S.items.length?'足りていない項目がありません。Aの結果を見直すか、ほかの科目で作ってみてください。':'Aで項目を読み取ると、ここで1つに絞れます。')+'</p>';return;
+  }
+  if(b.pick!=null){
+    var it=item(b.pick);
+    h+='<span class="qtag">B</span><p class="bq">今いちばんフォーカスするもの</p><p class="bqt">'+esc(it.name)+'</p>';
+    h+='<div><p class="hint">選んだ理由</p>'+(chips(it.no)||'<span class="hint">(札なし)</span>')+'</div>';
+    h+='<div class="row noprint"><button type="button" class="b sm" data-act="bRepick">選び直す</button><button type="button" class="b sm" data-act="bReset">最初からやり直す</button></div>';
+    el.innerHTML=h;return;
+  }
+  if(b.q<8){
+    var list,rest=[];
+    if(b.q<3){
+      list=lack.slice();rest=pend;
+      var rk={far:0,near:1},nk={'大':0,'中':1,'小':2,'':3};
+      if(b.q===0)list.sort(function(x,y){return rk[x.st]-rk[y.st];});
+      if(b.q===1)list.sort(function(x,y){return nk[x.need]-nk[y.need];});
+    }else list=cands();
+    h+='<p class="bq">'+QS[b.q][0]+' ・ 質問 '+(b.q+1)+' / 8 ・ 候補 '+list.length+'個</p>';
+    h+='<p class="bqt">'+QS[b.q][1]+'</p><p class="hint">1つ押してください'+(b.q===0?'(足りない順に並んでいます)':b.q===1?'(必要度が大きい順に並んでいます)':'')+'</p>';
+    list.forEach(function(it){h+=pickBtn(it,'bTap');});
+    if(b.q<3&&rest.length){
+      h+='<p class="hint" style="margin-top:.6em">まだ確かめていない項目(選ぶことはできます)</p>';
+      rest.forEach(function(it){h+=pickBtn(it,'bTap');});
+    }
+    if(b.q>=3){
+      var others=lack.concat(pend).filter(function(i){return list.indexOf(i)<0;});
+      if(others.length){
+        h+='<details class="noprint"><summary class="hint" style="cursor:pointer">ほかの項目も候補に足す</summary><div class="stack" style="gap:8px;margin-top:8px">';
+        others.forEach(function(it){h+=pickBtn(it,'bAdd');});
+        h+='</div></details>';
+      }
+    }
+    h+='<div class="row noprint"><button type="button" class="b sm" data-act="bReset">最初からやり直す</button></div>';
+  }else{
+    h+='<p class="bq">最後に決める</p><p class="bqt">今、フォーカスするのはどれにしますか?</p><p class="hint">ついた札を見て、自分で1つ決めてください。</p>';
+    cands().forEach(function(it){h+=pickBtn(it,'bPick');});
+    h+='<div class="row noprint"><button type="button" class="b sm" data-act="bReset">最初からやり直す</button></div>';
+  }
+  el.innerHTML=h;
+}
+function renderCHint(){
+  var it=S.b.pick!=null?item(S.b.pick):null,el=$('cHint');
+  if(it){el.hidden=false;el.innerHTML='Bで決めた項目: <strong>'+esc(it.name)+'</strong>'+(it.goal?'<br>Aで出た目安: '+esc(it.goal):'');}
+  else{el.hidden=true;}
+}
+
+/* D */
+function renderD(){
+  var h='';
+  S.d.days.forEach(function(d,i){
+    h+='<div class="card flat"><h4>'+(i+1)+'日目</h4>'+
+      '<label class="f">いつ<input type="text" data-k="d.days.'+i+'.when" value="'+esc(d.when)+'" placeholder="例: 12/1"></label>'+
+      '<label class="f">何を<input type="text" data-k="d.days.'+i+'.what" value="'+esc(d.what)+'" placeholder="例: ターゲット1900の1〜500"></label>'+
+      '<label class="f">どこで<input type="text" data-k="d.days.'+i+'.where" value="'+esc(d.where)+'" placeholder="例: 最寄り駅のスタバ"></label>'+
+      '<label class="f">どうやる<textarea rows="2" data-k="d.days.'+i+'.how" placeholder="例: 発音をイヤホンで流しながら、赤シートで隠して覚える">'+esc(d.how)+'</textarea></label></div>';
+  });
+  $('dDays').innerHTML=h;
+  h='';
+  S.d.ifs.forEach(function(t,i){h+='<input type="text" data-k="d.ifs.'+i+'" value="'+esc(t)+'" placeholder="もし◯◯なら、◯◯をする" aria-label="もしXならY '+(i+1)+'">';});
+  $('dIfs').innerHTML=h;
+}
+
+/* E */
+function dayName(i){var w=S.d.days[i].when.trim();return w?w:(i+1)+'日目';}
+function renderPal(){
+  var h='';
+  CATS.forEach(function(c){h+='<button type="button" class="c-'+c[0]+(S.e.sel===c[0]?' on':'')+'" data-act="sel" data-c="'+c[0]+'">'+c[1]+'</button>';});
+  h+='<button type="button" class="c-none'+(S.e.sel===''?' on':'')+'" data-act="sel" data-c="" style="border-color:'+(S.e.sel===''?'var(--main)':'var(--line)')+'">消す</button>';
+  $('pal').innerHTML=h;
+}
+function renderGrid(){
+  var short={};CATS.forEach(function(c){short[c[0]]=c[2];});
+  var h='<div></div>';
+  for(var d=0;d<3;d++)h+='<div class="h">'+esc(dayName(d))+'</div>';
+  for(var i=0;i<48;i++){
+    h+='<div class="tm'+(i%2?' half':'')+'">'+(i%2?'':(i/2)+':00')+'</div>';
+    for(d=0;d<3;d++){
+      var c=S.e.grid[d][i],st=gridStart&&gridStart.d===d&&gridStart.i===i;
+      h+='<button type="button" data-act="cell" data-d="'+d+'" data-i="'+i+'" class="'+(c?'c-'+c:'')+(st?' start':'')+'" aria-label="'+esc(dayName(d))+' '+Math.floor(i/2)+':'+(i%2?'30':'00')+'">'+(c?short[c]:'')+'</button>';
+    }
+  }
+  $('grid').innerHTML=h;
+}
+function hours(d,c){var n=0;S.e.grid[d].forEach(function(x){if(x===c)n++;});return n/2;}
+function renderTot(){
+  var h='<table class="tot"><tr><th>1日の合計(時間)</th>';
+  for(var d=0;d<3;d++)h+='<th>'+esc(dayName(d))+'</th>';
+  h+='</tr>';
+  CATS.forEach(function(c){h+='<tr><td>'+c[1]+'</td>';for(var d=0;d<3;d++)h+='<td>'+hours(d,c[0])+'</td>';h+='</tr>';});
+  $('tot').innerHTML=h+'</table>';
+  h='';
+  ENOUGH.forEach(function(e){
+    var en=S.e.enough[e[0]];
+    h+='<div class="card flat"><h4>'+e[1]+'</h4><div class="opt"><button type="button" data-act="en" data-c="'+e[0]+'" data-v="ok" class="'+(en.ok==='ok'?'on':'')+'">足りている</button><button type="button" data-act="en" data-c="'+e[0]+'" data-v="ng" class="'+(en.ok==='ng'?'on':'')+'">足りていない</button></div>'+
+      (en.ok==='ng'?'<label class="f">どれくらいあれば足りますか<input type="text" data-k="e.enough.'+e[0]+'.need" value="'+esc(en.need)+'" placeholder="例: 7時間"></label>':'')+'</div>';
+  });
+  $('enough').innerHTML=h;
+}
+function renderObs(){
+  var h='';
+  S.e.obs.forEach(function(t,i){
+    h+='<div class="row" style="flex-wrap:nowrap"><input type="text" data-k="e.obs.'+i+'" value="'+esc(t)+'" placeholder="起きそうな障害" aria-label="障害 '+(i+1)+'"><div class="opt" style="flex:0 0 auto"><button type="button" data-act="top" data-i="'+i+'" class="'+(S.e.top===i?'on':'')+'">一番よく起きる</button></div></div>';
+  });
+  $('obs').innerHTML=h;
+  renderTop();
+}
+function renderTop(){
+  var t=S.e.top>=0?S.e.obs[S.e.top]:'';
+  $('topObs').innerHTML=t&&t.trim()?'一番よく起きる障害: <strong>'+esc(t)+'</strong>':'E-4で、一番よく起きる障害を1つ選んでください。';
+}
+
+/* まとめ */
+function line(t){return t&&String(t).trim()?esc(t):'<span class="empty">(まだ)</span>';}
+function renderSum(){
+  var it=S.b.pick!=null?item(S.b.pick):null,c=S.c,h='<dl>';
+  h+='<div><dt>志望校・科目</dt><dd>'+line([S.school,S.method,S.subject].filter(function(x){return x.trim();}).join(' ・ '))+'</dd></div>';
+  h+='<div><dt>B 今いちばんフォーカスするもの</dt><dd>'+(it?esc(it.name)+'<br>'+chips(it.no):'<span class="empty">(まだ)</span>')+'</dd></div>';
+  var ms=[c.amount,c.due?c.due+'までに':'',c.quality,c.result].filter(function(x){return x&&x.trim();});
+  h+='<div><dt>C マイルストーン</dt><dd>'+(c.book.trim()?'教材: '+esc(c.book)+'<br>':'')+line(ms.join('、'))+'</dd></div>';
+  var ds=S.d.days.map(function(d,i){var p=[d.when,d.what,d.where,d.how].filter(function(x){return x.trim();});return p.length?(i+1)+'日目: '+p.join(' / '):'';}).filter(Boolean);
+  h+='<div><dt>D 最初の3日</dt><dd>'+line(ds.join('\n'))+'</dd></div>';
+  h+='<div><dt>D もしXならY</dt><dd>'+line(S.d.ifs.filter(function(x){return x.trim();}).join('\n'))+'</dd></div>';
+  var ng=ENOUGH.filter(function(e){return S.e.enough[e[0]].ok==='ng';}).map(function(e){return e[1]+'が足りていない'+(S.e.enough[e[0]].need.trim()?'('+S.e.enough[e[0]].need.trim()+'あれば足りる)':'');});
+  if(ng.length)h+='<div><dt>E 足りていない時間</dt><dd>'+esc(ng.join('\n'))+'</dd></div>';
+  var top=S.e.top>=0?S.e.obs[S.e.top]:'';
+  h+='<div><dt>E 崩れたときの立て直し方</dt><dd>'+(top&&top.trim()?'障害: '+esc(top)+'<br>':'')+line(S.e.ifthen)+'</dd></div>';
+  $('sum').innerHTML=h+'</dl>';
+}
+
+function fillStatic(){
+  document.querySelectorAll('[data-k]').forEach(function(f){var val=getPath(f.dataset.k);if(val!=null&&f.value!==val)f.value=val;});
+  document.querySelectorAll('[data-c]').forEach(function(f){if(f.type==='checkbox')f.checked=!!S.e.chk[+f.dataset.c];});
+}
+function renderAll(){renderD();renderObs();fillStatic();prompts();renderTree();renderB();renderCHint();renderPal();renderGrid();renderTot();renderSum();}
+
+document.addEventListener('input',function(ev){
+  var f=ev.target,k=f.dataset?f.dataset.k:null;
+  if(!k)return;
+  setPath(k,f.value);
+  if(/^(school|method|subject|grade|books|moshi)$/.test(k)||/^items\./.test(k))prompts();
+  if(/^e\.obs\./.test(k))renderTop();
+  save();
+});
+document.addEventListener('change',function(ev){
+  var f=ev.target;
+  if(f.type==='checkbox'&&f.dataset.c!=null){S.e.chk[+f.dataset.c]=f.checked;save();}
+  if(f.dataset&&/^d\.days\.\d\.when$/.test(f.dataset.k||'')){renderGrid();renderTot();}
+  if(f.dataset&&/^(school|subject)$/.test(f.dataset.k||''))renderTree();
+});
+function copyText(id){
+  var ta=$(id),m=$(id+'m');
+  function ok(){m.textContent='コピーしました';setTimeout(function(){m.textContent='';},2500);}
+  function fb(){ta.focus();ta.select();try{document.execCommand('copy');ok();}catch(e){m.textContent='文を長押ししてコピーしてください';}}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ta.value).then(ok,fb);else fb();
+}
+document.addEventListener('click',function(ev){
+  var t=ev.target.closest('[data-act]');if(!t)return;
+  var a=t.dataset.act,b=S.b,no;
+  if(a==='copy'){copyText(t.dataset.src);return;}
+  if(a==='print'){window.print();return;}
+  if(a==='readA1'){
+    var got=parseA1(S.a1);
+    if(got.length<3){$('a1m').textContent='項目を読み取れませんでした。「計画シート用A1」の一覧を貼ってください。';return;}
+    got.forEach(function(g){var o=item(g.no);if(o&&o.name===g.name){g.res=o.res;g.st=o.st;g.how=o.how;g.use=o.use;g.time=o.time;g.goal=o.goal;}});
+    S.items=got;S.b={q:0,marks:{},extra:[],pick:null};
+    $('a1m').textContent=got.length+'項目を読み取りました';
+    renderTree();renderB();renderCHint();prompts();save();return;
+  }
+  if(a==='readA2'){
+    if(!S.items.length){$('a2m').textContent='先にA-3で項目を読み取ってください。';return;}
+    var n=parseA2(S.a2);
+    $('a2m').textContent=n?n+'項目に確かめ方を入れました':'読み取れませんでした。「計画シート用A2」の一覧を貼ってください。';
+    renderTree();renderB();renderCHint();prompts();save();return;
+  }
+  if(a==='compact'){S.compact=!S.compact;renderTree();save();return;}
+  if(a==='st'){S.items[+t.dataset.i].st=t.dataset.s;renderTree();renderB();save();return;}
+  if(a==='bTap'){no=+t.dataset.no;(b.marks[no]=b.marks[no]||[]).push(QS[b.q][2]);b.q++;renderB();save();$('stepB').scrollIntoView();return;}
+  if(a==='bAdd'){no=+t.dataset.no;if(b.extra.indexOf(no)<0)b.extra.push(no);renderB();save();return;}
+  if(a==='bPick'){b.pick=+t.dataset.no;renderB();renderCHint();prompts();save();return;}
+  if(a==='bRepick'){b.pick=null;renderB();renderCHint();prompts();save();return;}
+  if(a==='bReset'){S.b={q:0,marks:{},extra:[],pick:null};renderB();renderCHint();prompts();save();return;}
+  if(a==='addIf'){S.d.ifs.push('');renderD();save();return;}
+  if(a==='addObs'){S.e.obs.push('');renderObs();save();return;}
+  if(a==='top'){S.e.top=(S.e.top===+t.dataset.i)?-1:+t.dataset.i;renderObs();save();return;}
+  if(a==='sel'){S.e.sel=t.dataset.c;gridStart=null;renderPal();renderGrid();save();return;}
+  if(a==='cell'){
+    var d=+t.dataset.d,i=+t.dataset.i,g=S.e.grid[d];
+    if(gridStart&&gridStart.d===d){
+      var lo=Math.min(gridStart.i,i),hi=Math.max(gridStart.i,i),same=S.e.sel!=='';
+      for(var j=lo;j<=hi;j++)if(g[j]!==S.e.sel)same=false;
+      for(j=lo;j<=hi;j++)g[j]=same?'':S.e.sel;
+      gridStart=null;
+    }else gridStart={d:d,i:i};
+    renderGrid();renderTot();save();return;
+  }
+  if(a==='en'){var en=S.e.enough[t.dataset.c];en.ok=(en.ok===t.dataset.v)?'':t.dataset.v;renderTot();save();return;}
+  if(a==='clearAsk'){$('confirmBox').hidden=false;$('doneMsg').hidden=true;return;}
+  if(a==='clearNo'){$('confirmBox').hidden=true;return;}
+  if(a==='clearYes'){
+    S=blank();gridStart=null;try{localStorage.removeItem(KEY);}catch(e){}
+    document.querySelectorAll('[data-k]').forEach(function(f){f.value='';});
+    renderAll();$('confirmBox').hidden=true;$('doneMsg').hidden=false;return;
+  }
+});
+renderAll();
+})();
+</script>
+</body>
+</html>
